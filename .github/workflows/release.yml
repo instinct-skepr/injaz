@@ -1,0 +1,97 @@
+name: Release
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version from app/build.gradle
+        id: version
+        run: |
+          version=$(sed -nE 's/.*versionName[[:space:]]*=?[[:space:]]*"([^"]+)".*/\1/p' app/build.gradle | head -n1)
+          code=$(sed -nE 's/.*versionCode[[:space:]]*=?[[:space:]]*([0-9]+).*/\1/p' app/build.gradle | head -n1)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          echo "versionName=$version versionCode=$code"
+
+      - name: Decide whether this version needs a release
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=${{ steps.version.outputs.tag }}
+          version=${{ steps.version.outputs.version }}
+          latest=$(gh release list --limit 1 --json tagName --jq '.[0].tagName // ""' 2>/dev/null || true)
+          latest=${latest#v}
+          if gh release view "$tag" >/dev/null 2>&1; then
+            publish=false
+            echo "Release $tag already exists; nothing to publish."
+          elif [ -z "$latest" ] || [ "$(printf '%s\n%s\n' "$latest" "$version" | sort -V | tail -n1)" = "$version" ]; then
+            publish=true
+            echo "Publishing $tag (latest published: ${latest:-none})."
+          else
+            publish=false
+            echo "Version $version is not newer than $latest; nothing to publish."
+          fi
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+
+      - name: Set up JDK 17
+        if: steps.gate.outputs.publish == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        if: steps.gate.outputs.publish == 'true'
+        run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0" > /dev/null 2>&1 || true
+
+      - name: Build release APK
+        if: steps.gate.outputs.publish == 'true'
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Sign the APK if signing secrets are present
+        if: steps.gate.outputs.publish == 'true'
+        env:
+          STORE_BASE64: ${{ secrets.INJAZ_STORE_FILE }}
+          STORE_PASSWORD: ${{ secrets.INJAZ_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.INJAZ_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.INJAZ_KEY_PASSWORD }}
+        run: |
+          version=${{ steps.version.outputs.version }}
+          apk=$(ls app/build/outputs/apk/release/*.apk | head -n1)
+          mkdir -p dist
+          if [ -n "$STORE_BASE64" ]; then
+            echo "$STORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            "$ANDROID_HOME/build-tools/34.0.0/apksigner" sign \
+              --ks "$RUNNER_TEMP/release.jks" --ks-key-alias "$KEY_ALIAS" \
+              --ks-pass "env:STORE_PASSWORD" --key-pass "env:KEY_PASSWORD" \
+              --out "dist/injaz-$version.apk" "$apk"
+            echo "Signed with the repository keystore."
+          else
+            cp "$apk" "dist/injaz-$version.apk"
+            echo "No signing secrets set: the APK is the unsigned release build."
+          fi
+
+      - name: Publish GitHub release
+        if: steps.gate.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=${{ steps.version.outputs.version }}
+          code=${{ steps.version.outputs.code }}
+          gh release create "${{ steps.version.outputs.tag }}" "dist/injaz-$version.apk" \
+            --title "injaz $version" \
+            --notes "injaz $version (versionCode $code) release build."
