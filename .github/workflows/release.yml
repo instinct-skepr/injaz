@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -92,6 +96,12 @@ jobs:
         run: |
           version=${{ steps.version.outputs.version }}
           code=${{ steps.version.outputs.code }}
-          gh release create "${{ steps.version.outputs.tag }}" "dist/injaz-$version.apk" \
+          if ! gh release create "${{ steps.version.outputs.tag }}" "dist/injaz-$version.apk" \
             --title "injaz $version" \
-            --notes "injaz $version (versionCode $code) release build."
+            --notes "injaz $version (versionCode $code) release build."; then
+            if gh release view "${{ steps.version.outputs.tag }}" >/dev/null 2>&1; then
+              echo "Release ${{ steps.version.outputs.tag }} was published by a parallel run."
+              exit 0
+            fi
+            exit 1
+          fi
