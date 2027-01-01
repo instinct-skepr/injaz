@@ -3,6 +3,7 @@ name: Release
 on:
   push:
     branches: [ main ]
+    tags: [ 'v*' ]
   workflow_dispatch:
 
 permissions:
@@ -28,46 +29,40 @@ jobs:
           echo "tag=v$version" >> "$GITHUB_OUTPUT"
           echo "versionName=$version versionCode=$code"
 
-      - name: Decide whether this version needs a release
+      - name: Decide whether a release should be published
         id: gate
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag=${{ steps.version.outputs.tag }}
-          version=${{ steps.version.outputs.version }}
-          latest=$(gh release list --limit 1 --json tagName --jq '.[0].tagName // ""' 2>/dev/null || true)
-          latest=${latest#v}
-          if gh release view "$tag" >/dev/null 2>&1; then
-            publish=false
-            echo "Release $tag already exists; nothing to publish."
-          elif [ -z "$latest" ] || [ "$(printf '%s\n%s\n' "$latest" "$version" | sort -V | tail -n1)" = "$version" ]; then
-            publish=true
-            echo "Publishing $tag (latest published: ${latest:-none})."
-          else
-            publish=false
-            echo "Version $version is not newer than $latest; nothing to publish."
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ] && [ "${GITHUB_REF_TYPE}" != "tag" ]; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "Branch push: build only. A release is published only when this workflow is run manually or a v* tag is pushed."
+            exit 0
           fi
-          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "Release $tag already exists; nothing to publish."
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+            echo "Will publish $tag."
+          fi
 
       - name: Set up JDK 17
-        if: steps.gate.outputs.publish == 'true'
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Set up Android SDK
-        if: steps.gate.outputs.publish == 'true'
         run: |
           yes | sdkmanager --licenses > /dev/null 2>&1 || true
           sdkmanager "platforms;android-34" "build-tools;34.0.0" > /dev/null 2>&1 || true
 
       - name: Build release APK
-        if: steps.gate.outputs.publish == 'true'
         run: ./gradlew assembleRelease --no-daemon
 
       - name: Sign the APK if signing secrets are present
-        if: steps.gate.outputs.publish == 'true'
         env:
           STORE_BASE64: ${{ secrets.INJAZ_STORE_FILE }}
           STORE_PASSWORD: ${{ secrets.INJAZ_STORE_PASSWORD }}
