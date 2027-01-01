@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="accent">#ff2f6bff</color>
+    <color name="accent_border">#ffcfddff</color>
+    <color name="accent_pressed">#ff2456d6</color>
+    <color name="accent_soft">#ffeaf0ff</color>
+    <color name="bg">#fff4f5f7</color>
+    <color name="bg_top">#ffedf1fa</color>
+    <color name="card_glass">#ccffffff</color>
+    <color name="danger">#ffb42318</color>
+    <color name="field">#fff2f4f8</color>
+    <color name="hairline">#66ffffff</color>
+    <color name="icon_bg">#ff2f6bff</color>
+    <color name="scrim">#7a000000</color>
+    <color name="sheet_glass">#e6ffffff</color>
+    <color name="stroke">#ffe7e9ef</color>
+    <color name="surface">#ffffffff</color>
+    <color name="task_row">#fff1f4f9</color>
+    <color name="task_row_stroke">#ffe1e5ee</color>
+    <color name="text">#ff0e1526</color>
+    <color name="text_muted">#ff6b7488</color>
+    <color name="w_bg_dark">#ff151a23</color>
+    <color name="w_bg_light">#ffffffff</color>
+    <color name="w_stroke_dark">#ff232a36</color>
+    <color name="w_stroke_light">#ffe7e9ef</color>
+    <color name="w_text_dark">#fff2f5fa</color>
+    <color name="w_text_light">#ff0e1526</color>
+</resources>

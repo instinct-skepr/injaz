@@ -1,0 +1,38 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'me.skepr.quicktask'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "me.skepr.quicktask"
+        minSdk 26
+        targetSdk 34
+        versionCode 23
+        versionName "3.2"
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    // Only used because the decompiled Java calls Kotlin runtime helpers
+    // (Intrinsics, RangesKt, Unit, Result shims). The original app is Kotlin.
+    implementation 'org.jetbrains.kotlin:kotlin-stdlib:2.0.21'
+}

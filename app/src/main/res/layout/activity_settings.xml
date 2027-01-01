@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView android:layout_width="fill_parent" android:layout_height="fill_parent" android:fillViewport="true"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout android:orientation="vertical" android:paddingTop="26.0dip" android:paddingBottom="28.0dip" android:layout_width="fill_parent" android:layout_height="wrap_content" android:paddingStart="20.0dip" android:paddingEnd="20.0dip">
+        <TextView android:textSize="28.0sp" android:textStyle="bold" android:textColor="@color/text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/settings_title" />
+        <TextView android:textSize="13.0sp" android:textColor="@color/text_muted" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2.0dip" android:text="@string/settings_sub" />
+        <LinearLayout android:orientation="vertical" android:background="@drawable/bg_card" android:padding="18.0dip" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="18.0dip" android:elevation="4.0dip">
+            <TextView android:textSize="16.0sp" android:textStyle="bold" android:textColor="@color/text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/vault_section" />
+            <TextView android:textSize="13.0sp" android:textColor="@color/text_muted" android:id="@id/route_status" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="8.0dip" />
+            <TextView android:textSize="15.0sp" android:textColor="@color/text" android:gravity="center" android:id="@id/pick_folder" android:background="@drawable/bg_field" android:layout_width="fill_parent" android:layout_height="52.0dip" android:layout_marginTop="14.0dip" android:text="@string/pick_folder" />
+            <TextView android:textSize="15.0sp" android:textColor="@color/text" android:gravity="center" android:id="@id/show_hidden" android:background="@drawable/bg_field" android:layout_width="fill_parent" android:layout_height="52.0dip" android:layout_marginTop="10.0dip" android:text="@string/show_hidden_off" />
+            <TextView android:textSize="15.0sp" android:textColor="@color/text" android:gravity="center" android:id="@id/all_files" android:background="@drawable/bg_field" android:layout_width="fill_parent" android:layout_height="52.0dip" android:layout_marginTop="10.0dip" android:text="@string/all_files" />
+        </LinearLayout>
+        <LinearLayout android:orientation="vertical" android:background="@drawable/bg_card" android:padding="18.0dip" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="16.0dip" android:elevation="4.0dip">
+            <TextView android:textSize="16.0sp" android:textStyle="bold" android:textColor="@color/text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/bubble_section" />
+            <TextView android:textSize="12.0sp" android:textColor="@color/text_muted" android:id="@id/bubble_hint" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="6.0dip" android:text="@string/bubble_need_permission" />
+            <TextView android:textSize="13.0sp" android:textColor="@color/text" android:gravity="center" android:id="@id/mic_btn" android:background="@drawable/bg_field" android:layout_width="fill_parent" android:layout_height="48.0dip" android:layout_marginTop="10.0dip" android:text="@string/mic_denied" />
+            <TextView android:textSize="13.0sp" android:textColor="@color/accent" android:gravity="center" android:id="@id/battery_btn" android:background="@drawable/bg_field" android:layout_width="fill_parent" android:layout_height="48.0dip" android:layout_marginTop="10.0dip" android:text="@string/battery_hint" />
+            <TextView android:textSize="15.0sp" android:textColor="@color/text" android:gravity="center" android:id="@id/bubble_toggle" android:background="@drawable/bg_field" android:layout_width="fill_parent" android:layout_height="52.0dip" android:layout_marginTop="12.0dip" android:text="@string/bubble_off" />
+        </LinearLayout>
+        <LinearLayout android:orientation="vertical" android:background="@drawable/bg_card" android:padding="18.0dip" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="16.0dip" android:elevation="4.0dip">
+            <TextView android:textSize="16.0sp" android:textStyle="bold" android:textColor="@color/text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/appearance" />
+            <LinearLayout android:orientation="horizontal" android:id="@id/theme_row" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="12.0dip" />
+        </LinearLayout>
+        <LinearLayout android:orientation="vertical" android:background="@drawable/bg_card" android:padding="18.0dip" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="16.0dip" android:elevation="4.0dip">
+            <TextView android:textSize="16.0sp" android:textStyle="bold" android:textColor="@color/text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/categories_section" />
+            <LinearLayout android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="12.0dip">
+                <EditText android:textSize="15.0sp" android:textColor="@color/text" android:textColorHint="@color/text_muted" android:id="@id/category_input" android:background="@drawable/bg_field" android:layout_width="0.0dip" android:layout_height="52.0dip" android:hint="@string/new_category" android:layout_weight="1.0" android:inputType="textCapSentences" android:paddingStart="14.0dip" android:paddingEnd="14.0dip" />
+                <TextView android:textSize="15.0sp" android:textStyle="bold" android:textColor="#ffffffff" android:gravity="center" android:id="@id/add_category" android:background="@drawable/bg_button" android:layout_width="wrap_content" android:layout_height="52.0dip" android:text="@string/add_category" android:paddingStart="18.0dip" android:paddingEnd="18.0dip" android:layout_marginStart="8.0dip" />
+            </LinearLayout>
+            <LinearLayout android:orientation="vertical" android:id="@id/category_list" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="6.0dip" />
+        </LinearLayout>
+        <TextView android:textSize="12.0sp" android:textColor="@color/text_muted" android:gravity="center" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="22.0dip" android:text="@string/domain" />
+    </LinearLayout>
+</ScrollView>

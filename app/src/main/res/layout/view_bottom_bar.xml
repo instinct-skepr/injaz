@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="horizontal" android:background="@drawable/bg_navbar" android:layout_width="fill_parent" android:layout_height="60.0dip" android:layoutDirection="rtl" android:paddingStart="6.0dip" android:paddingEnd="6.0dip" android:elevation="12.0dip"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/nav_tasks_btn" android:layout_width="0.0dip" android:layout_height="fill_parent" android:layout_weight="1.0">
+        <ImageView android:id="@id/nav_tasks_icon" android:layout_width="22.0dip" android:layout_height="22.0dip" android:src="@drawable/ic_nav_tasks" android:contentDescription="@string/nav_tasks" />
+        <TextView android:textSize="11.0sp" android:textColor="@color/accent" android:id="@id/nav_tasks_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/nav_tasks" />
+    </LinearLayout>
+    <LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/nav_notes_btn" android:layout_width="0.0dip" android:layout_height="fill_parent" android:layout_weight="1.0">
+        <ImageView android:id="@id/nav_notes_icon" android:layout_width="22.0dip" android:layout_height="22.0dip" android:src="@drawable/ic_nav_notes" android:contentDescription="@string/nav_notes" />
+        <TextView android:textSize="11.0sp" android:textColor="@color/text_muted" android:id="@id/nav_notes_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/nav_notes" />
+    </LinearLayout>
+    <LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/nav_habits_btn" android:layout_width="0.0dip" android:layout_height="fill_parent" android:layout_weight="1.0">
+        <ImageView android:id="@id/nav_habits_icon" android:layout_width="22.0dip" android:layout_height="22.0dip" android:src="@drawable/ic_nav_habits" android:contentDescription="@string/nav_habits" />
+        <TextView android:textSize="11.0sp" android:textColor="@color/text_muted" android:id="@id/nav_habits_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/nav_habits" />
+    </LinearLayout>
+    <LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/nav_calendar_btn" android:layout_width="0.0dip" android:layout_height="fill_parent" android:layout_weight="1.0">
+        <ImageView android:id="@id/nav_calendar_icon" android:layout_width="22.0dip" android:layout_height="22.0dip" android:src="@drawable/ic_nav_calendar" android:contentDescription="@string/nav_calendar" />
+        <TextView android:textSize="11.0sp" android:textColor="@color/text_muted" android:id="@id/nav_calendar_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/nav_calendar" />
+    </LinearLayout>
+</LinearLayout>
