@@ -1,31 +1,25 @@
-# injaz 3.2 — reconstructed Android project
+# انجاز 3.2 — مشروع أندرويد معاد بناؤه
 
-Rebuilt from `injaz-3.2-7491ad08.apk` (the user's app «انجاز»). Package `me.skepr.quicktask`,
-versionName 3.2, versionCode 23. This is a **reconstruction**, not the original source: the
-original was written in Kotlin and compiled; what you have here is Java produced by a decompiler
-and then repaired until it compiles, plus resources decoded from the binary.
+اتبنى من جديد من ملف `injaz-3.2-7491ad08.apk` (تطبيق «انجاز»). الحزمة `me.skepr.quicktask`، versionName 3.2، versionCode 23.
 
-It builds and produces an installable APK. It has **not** been run on a device or emulator, so
-runtime behaviour is unverified beyond what the bytecode says.
+**ده إعادة بناء، مش الكود الأصلي.** الكود الأصلي كان مكتوب بـKotlin واترجّم (compile)، واللي موجود هنا Java طالعة من مفكّك أكواد (decompiler) واتصلحت لحد ما بقت تترجم وتتبني، مع موارد (resources) اتفكّت من الملف التنفيذي.
 
----
+المشروع بيتبني وبيطلع APK يتركب على الجهاز. **بس متجربش على جهاز أو محاكي**، فسلوكه وقت التشغيل غير متحقق منه إلا من اللي البايت كود بيقوله.
 
-## Build
+## البناء
 
-Requirements: JDK 17, Android SDK with platform 34 and build-tools 34.0.0.
+المتطلبات: JDK 17، وAndroid SDK فيه platform 34 وbuild-tools 34.0.0.
 
-```
-./gradlew assembleDebug          # or: gradle assembleDebug
-# output: app/build/outputs/apk/debug/app-debug.apk
+```bash
+./gradlew assembleDebug          # أو: gradle assembleDebug
+# الناتج: app/build/outputs/apk/debug/app-debug.apk
 ```
 
-`local.properties` points at the SDK used here (`sdk.dir=/tmp/android-sdk`); change it to your own.
-A debug APK is signed with the debug key, so it installs, but it cannot replace a copy of the app
-installed from the Play Store (different signing key).
+ملف `local.properties` بيشاور على الـSDK اللي اتبنى بيه (`sdk.dir=/tmp/android-sdk`)؛ غيّره لمكان الـSDK عندك. الـAPK بتاع الديبج بيتوقّع بمفتاح الديبج، يعني يتركب على الجهاز، بس **مش هيعرف يستبدل نسخة متثبتة من متجر Play** لأن مفتاح التوقيع مختلف.
 
-Build config (taken from the APK itself, `apktool.yml` `sdkInfo`/`versionInfo`):
+إعدادات البناء (مأخوذة من الـAPK نفسه، من `apktool.yml` في `sdkInfo` و`versionInfo`):
 
-| setting | value |
+| الإعداد | القيمة |
 | --- | --- |
 | applicationId / namespace | `me.skepr.quicktask` |
 | compileSdk | 34 |
@@ -33,96 +27,70 @@ Build config (taken from the APK itself, `apktool.yml` `sdkInfo`/`versionInfo`):
 | targetSdk | 34 |
 | versionCode / versionName | 23 / 3.2 |
 
-Toolchain: AGP 8.1.4, Gradle 8.4, Java 11 source/target. The only dependency is
-`org.jetbrains.kotlin:kotlin-stdlib:2.0.21`, needed because the decompiled Java still calls Kotlin
-runtime helpers (`Intrinsics`, `RangesKt`, `CollectionsKt`, …). There is no AndroidX: the original
-app uses framework classes only.
+الأدوات: AGP 8.1.4، Gradle 8.4، Java 11 source/target. الاعتماد الوحيد `org.jetbrains.kotlin:kotlin-stdlib:2.0.21`، لأنه الكود المفكوك لسه بينادي مساعدات Kotlin runtime (`Intrinsics` و`RangesKt` و`CollectionsKt` وغيرها). مفيش AndroidX: التطبيق الأصلي بيستخدم كلاسات framework بس.
 
-## What came from where
+## إيه اللي جه من فين
 
-| part | provenance |
+| الجزء | مصدره |
 | --- | --- |
-| `app/src/main/res/**` | apktool 2.9.3 decode of the APK. Recompiled values are byte-identical to the original (`aapt2 dump resources` diff is empty). |
-| `app/src/main/assets/editor.html` | copied verbatim from the APK. |
-| `app/src/main/AndroidManifest.xml` | apktool output, with only `package=`, `compileSdkVersion*` and `platformBuildVersion*` attributes removed (AGP 8 takes those from Gradle). |
-| `app/src/main/java/**` | jadx 1.5.1 (`--show-bad-code`) decompilation of `classes.dex`, then repaired (see below). CFR 0.152 was used as a second opinion on methods jadx mangled. |
+| `app/src/main/res/**` | فك بـapktool 2.9.3 من الـAPK. القيم المترجمة مطابقة للأصل بايت ببايت (فرق `aapt2 dump resources` فاضي). |
+| `app/src/main/assets/editor.html` | منقول حرفياً من الـAPK. |
+| `app/src/main/AndroidManifest.xml` | ناتج apktool، اتشالت منه بس خصائص `package=` و`compileSdkVersion*` و`platformBuildVersion*` (AGP 8 بياخدها من Gradle). |
+| `app/src/main/java/**` | فك بـjadx 1.5.1 (`--show-bad-code`) لـ`classes.dex`، وبعدين اتصحح (شوف تحت). CFR 0.152 اتستخدم كرأي تاني في الدوال اللي jadx خربها. |
 
-The 46 Java files in `me.skepr.quicktask` are the whole app. Kotlin stdlib classes that were
-bundled in the dex were dropped; the stdlib is a Gradle dependency instead.
+الـ46 ملف Java في `me.skepr.quicktask` هما التطبيق كله. كلاسات Kotlin stdlib اللي كانت متحزمة في الـdex اتشالت، والstdlib بقى اعتماد Gradle.
 
-## Repairs applied to the decompiler output
+## التصحيحات اللي اتعملت على ناتج المفكك
 
-These are the places where the Java is not a straight transcription. Each is mechanical and
-reviewable, but they are reconstructions.
+دي المواضع اللي الـJava فيها مش نقل حرفي. كل واحد منها ميكانيكي وقابل للمراجعة، بس كله إعادة بناء:
 
-1. **Kotlin `Result` (inline class).** jadx emits `Result.m4constructorimpl(...)` / `Result.INSTANCE`,
-   which are not real Java symbols. All such sites became plain `try/catch` that swallows the
-   failure, which is what `runCatching { }.getOrNull()` did. Affected: `BubbleService`
-   (`onTouch` move handler, `animateX`, `snapToEdge`, `onDestroy`).
-2. **Kotlin `$default` synthetic stubs.** The dex calls e.g. `StringsKt.contains$default(...)`. Those
-   stubs are synthetic and invisible to javac. 206 call sites were rewritten to the real overloads
-   (`contains(cs, other, false)`, `substringAfterLast(s, d, s)`, `FilesKt.readText(f, UTF_8)`, …).
-3. **Data-class getters.** jadx renamed `component1()` to `getName()` when it saw the getter, which
-   collided with the real getter. Renamed back to `componentN()`.
-4. **`X.this` inside lambdas.** jadx wrote `Function1.this`, `NoteActivity.this`, `Ref.BooleanRef.this`
-   inside anonymous classes where the enclosing instance is a captured parameter. Each was rewritten
-   to the captured variable (`onChoice`, `noteActivity`, `booleanRef`, …).
-5. **Checked exceptions.** Kotlin ignores them; Java does not. `Prefs` gained a small `jput()` helper
-   around `JSONObject.put`, `NoteActivity` wraps `URLDecoder.decode` in try/catch.
-6. **`Random.INSTANCE`** is not a thing; Kotlin's object is `kotlin.random.Random.Default`.
-7. **Hand-fixed decompiler artifacts** (marked `RECONSTRUCTED` in the code):
-   - `NoteActivity` line ~949: jadx emitted `?? r1 = noteActivity.status;` (illegal token).
-   - `NoteActivity` `toggleRecord$lambda$70`: jadx declared a local `final boolean z` and reassigned
-     it; a duplicated dead `post(...)` block was removed.
-   - `Md.java` callout switch: jadx kept only the `important` arm and the default; the other arms were
-     empty `break`s. The label now defaults to `ℹ ملاحظة` (see gaps below).
-   - `Scanner.scan`: jadx lost the register holding the neighbour count in a log line, dropped a
-     `Throwable` declaration and captured loop counters in inner classes; all patched.
-   - `Vault.write`: one local was typed `OutputStream` but used as a `Cursor` in the lookup branch;
-     split into `cursorRoot`.
-   - `GraphView.draw`: jadx lost the list register in the angle calculation; it now divides by
-     `neighbors.size()`.
-   - `CalendarActivity.insertEvent`: the `long r2` holding the calendar id was dropped.
-   - `SettingsFile.render`: unreachable `break` removed; `isBlank` argument restored.
-   - `TasksActivity`, `NotesActivity`, `QuickAddActivity`, `HabitsFile`: uninitialised locals and
-     captured-non-final locals fixed.
+1. **Kotlin `Result` (inline class).** jadx بيطلع `Result.m4constructorimpl(...)` و`Result.INSTANCE`، ودي رموز Java مش حقيقية. كل المواضع دي بقت `try/catch` عادي بيبلع الفشل، وده اللي `runCatching { }.getOrNull()` كان بيعمله. المتأثر: `BubbleService` (معالج الحركة في `onTouch`، `animateX`، `snapToEdge`، `onDestroy`).
+2. **دوال `$default` الصناعية في Kotlin.** الـdex بينادي مثلاً `StringsKt.contains$default(...)`، ودي دوال صناعية مش ظاهرة لـjavac. 206 مواضع اتعادت كتابتها للـoverloads الحقيقية (`contains(cs, other, false)`، `substringAfterLast(s, d, s)`، `FilesKt.readText(f, UTF_8)`، إلخ).
+3. **getters كلاسات البيانات.** jadx سمّى `component1()` بـ`getName()` لما شاف الـgetter، فبقى بيتعارض مع الـgetter الحقيقي. رجعت لـ`componentN()`.
+4. **`X.this` جوه اللامبدا.** jadx كتب `Function1.this` و`NoteActivity.this` و`Ref.BooleanRef.this` جوه كلاسات مجهولة والمثيل المحيط فيها باراميتر متقبض. كل واحد اتعاد كتابته للمتغير المتقبض (`onChoice`، `noteActivity`، `booleanRef`، إلخ).
+5. **الاستثناءات المفحوصة (checked).** Kotlin بيتجاهلها وJava لأ. `Prefs` خد مساعد صغير `jput()` حوالين `JSONObject.put`، و`NoteActivity` بيلف `URLDecoder.decode` في try/catch.
+6. **`Random.INSTANCE`** مش موجود؛ الكائن في Kotlin هو `kotlin.random.Random.Default`.
+7. **آثار مفكك اتصلحت بإيدي** (معلّمة `RECONSTRUCTED` في الكود):
+   - `NoteActivity` سطر ~949: jadx طلع `?? r1 = noteActivity.status;` (توكن غير قانوني).
+   - `NoteActivity` في `toggleRecord$lambda$70`: jadx عرّف متغير محلي `final boolean z` وأعاد تعيينه؛ وبلوك `post(...)` ميت مكرر اتشال.
+   - `Md.java` في switch الـcallout: jadx ساب بس فرع `important` والافتراضي، والباقي `break` فاضية. اللابل بقى افتراضي `ℹ ملاحظة` (شوف الفجوات تحت).
+   - `Scanner.scan`: jadx ضيّع الـregister اللي فيه عدد الجيران في سطر log، وشال تعريف `Throwable`، وقبض عدادات اللوب في كلاسات داخلية؛ كله اتصحح.
+   - `Vault.write`: متغير محلي متعرّف `OutputStream` بس مستخدم كـ`Cursor` في فرع البحث؛ اتفصل لـ`cursorRoot`.
+   - `GraphView.draw`: jadx ضيّع register القائمة في حساب الزاوية؛ دلوقتي بيقسم على `neighbors.size()`.
+   - `CalendarActivity.insertEvent`: الـ`long r2` اللي فيه معرّف التقويم كان ضايع.
+   - `SettingsFile.render`: `break` غير قابل للوصول اتشال؛ وباراميتر `isBlank` رجع.
+   - `TasksActivity` و`NotesActivity` و`QuickAddActivity` و`HabitsFile`: متغيرات محلية من غير تهيئة ومتغيرات متقبضة مش final اتصححت.
 
-## Known gaps and non-faithful spots
+## الفجوات والمواضع غير المطابقة للأصل
 
-- **It is Java, not Kotlin.** `@Metadata` annotations survive but mean nothing. Behaviour should be
-  the same, but the source does not look like the original and any future work on it is on the
-  decompiled shape (e.g. `$lambda$` static helpers instead of lambdas).
-- **`Md.java` callout switch** lost its non-`important` arms; every callout other than `important`
-  renders `ℹ ملاحظة`. If the original had other callout types (warning/tip/etc.), they are gone.
-- **`GraphView.draw`** angle divisor was recovered by judgement (`neighbors.size()`); if the original
-  used the capped count (`min(size, 10)`), spoke positions will differ slightly.
-- **`Scanner.scan`** is the most heavily restructured method (jadx reported "code restructure failed"
-  twice). The directory walk, skip list, progress reporting and index write are all present, but the
-  control flow is a repaired version of the decompiler's output rather than a clean rewrite.
-- **`try/finally` around `CloseableKt.closeFinally`** is approximate in several places: jadx produced
-  empty `finally` blocks where the original had `use { }`. Resources are still closed on the normal
-  path; an exception mid-read may leak a cursor/stream in a way the original would not.
-- **Not run.** No device or emulator here. The APK installs and the manifest/resources match the
-  original, but nothing has exercised the bubble, the vault sync or the widgets at runtime.
-- Widgets (`TodayWidgetProvider`, `QuickAddWidgetProvider`), the WebView note editor, the SAF vault
-  sync and the speech recogniser all came through the decompiler and are unverified.
+- **دي Java مش Kotlin.** تعليقات `@Metadata` لسه موجودة بس مالها معنى. السلوك المفروض زي الأصل، بس الكود مش شبه الأصل، وأي شغل مستقبلي عليه هيكون على الشكل المفكوك (مثلاً دوال `$lambda$` ثابتة بدل اللامبدا).
+- **switch الـcallout في `Md.java`** ضاع منه كل الفروع غير `important`؛ أي callout غير `important` بيظهر `ℹ ملاحظة`. لو الأصل كان فيه أنواع تانية (تحذير/تنبيه/إلخ) فهي ضاعت.
+- **`GraphView.draw`**: مقسوم الزاوية اترجع بالحكم (`neighbors.size()`)؛ لو الأصل كان بيستخدم العدد المحدود (`min(size, 10)`) فأماكن الأذرع هتختلف شوية.
+- **`Scanner.scan`** أكتر دالة اتعادت هيكلتها (jadx قال "code restructure failed" مرتين). المشي على المجلدات وقائمة التخطي وتقرير التقدم وكتابة الفهرس كلهم موجودين، بس مسار التحكم نسخة مصححة من ناتج المفكك مش إعادة كتابة نضيفة.
+- **`try/finally` حوالين `CloseableKt.closeFinally`** تقريبي في كذا مكان: jadx طلع بلوكات `finally` فاضية في مواضع الأصل كان فيها `use { }`. الموارد لسه بتتقفل في المسار العادي، لكن استثناء في نص القراءة ممكن يسيب cursor أو stream مفتوح بطريقة الأصل ما كانش بيعملها.
+- **متجربش.** مفيش جهاز ولا محاكي هنا. الـAPK بيتركب والmanifest والموارد مطابقين للأصل، بس مفيش حاجة جرّبت الفقاعة أو مزامنة الخزنة أو الودجات وقت التشغيل.
+- الودجات (`TodayWidgetProvider` و`QuickAddWidgetProvider`)، ومحرر الملاحظات بالـWebView، ومزامنة الخزنة عبر SAF، والتعرّف على الكلام، كلهم عدوّا من المفكك وغير متحقق منهم.
 
-## Verification performed
+## التحقق اللي اتعمل
 
-- `gradle assembleDebug` succeeds; `app/build/outputs/apk/debug/app-debug.apk` (~1.1 MB) is produced.
-- `aapt2 dump badging` on both APKs: package, versionCode, versionName, minSdk, targetSdk,
-  permissions, activities, services, receivers and features are identical. The only difference is
-  `application-debuggable` (this is a debug build).
-- `aapt2 dump resources`: all 273 resources present, and the compiled values are identical to the
-  original APK.
-- `javac` against `android.jar` 34 + kotlin-stdlib: 0 errors, 265 classes.
+- `gradle assembleDebug` بينجح وبيطلع `app/build/outputs/apk/debug/app-debug.apk` (حوالي 1.1 ميجا).
+- `aapt2 dump badging` على الـAPK الأصلي والمبني: الحزمة وversionCode وversionName وminSdk وtargetSdk والأذونات والأنشطة والخدمات والمستقبلات والميزات كلهم متطابقين. الفرق الوحيد `application-debuggable` (لأن ده build ديبج).
+- `aapt2 dump resources`: كل الـ273 مورد موجودين، والقيم المترجمة مطابقة للأصل.
+- `javac` على `android.jar` 34 مع kotlin-stdlib: صفر أخطاء، 265 كلاس.
 
-## Layout
+## الإصدارات (GitHub Actions)
+
+- كل push على الفرع الافتراضي **بيبني بس** (`./gradlew assembleRelease`) ومش بينشر أي إصدار.
+- الإصدار بيتعمل بس لما تطلبه بنفسك: تشغيل يدوي من تبويب Actions (`workflow_dispatch`)، أو push لـtag بيبدأ بـ`v`.
+- قيم التوقيع اختيارية كـsecrets: `INJAZ_STORE_FILE` (base64)، `INJAZ_STORE_PASSWORD`، `INJAZ_KEY_ALIAS`، `INJAZ_KEY_PASSWORD`. لو موجودة بيتوقّع الـAPK بـ`apksigner`، ولو مش موجودة بيطلع غير موقّع والـworkflow بيفضل أخضر.
+- مفيش رفع نسخة تلقائي عند أي تعديل، ومفيش تغيير لرقم النسخة من الـworkflow.
+
+## التخطيط
 
 ```
 app/src/main/AndroidManifest.xml
-app/src/main/java/me/skepr/quicktask/   46 files: activities, BubbleService, Vault, widgets, …
+app/src/main/java/me/skepr/quicktask/   46 ملف: أنشطة، BubbleService، Vault، ودجات، …
 app/src/main/res/                       drawable, layout, values, values-night, xml, mipmap, anim
 app/src/main/assets/editor.html
-prebuilt/app-debug.apk                  the APK produced by the build above
+prebuilt/app-debug.apk                  الـAPK اللي طلع من البناء اللي فوق
 ```
