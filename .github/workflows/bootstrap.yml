@@ -1,0 +1,29 @@
+name: Bootstrap sources
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unpack the source archive into the repository
+        run: |
+          cat injaz.zip.part* > /tmp/src.zip
+          unzip -q /tmp/src.zip -d /tmp/src
+          cp -r /tmp/src/injaz-rebuild/. .
+          rm -f injaz.zip.part*
+          chmod +x gradlew
+
+      - name: Commit the project tree
+        run: |
+          git config user.name "instinct-skepr"
+          git config user.email "instinct-skepr@users.noreply.github.com"
+          git add -A
+          git commit -m "Add injaz 3.2 reconstructed source"
+          git push
